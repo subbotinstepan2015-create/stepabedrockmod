@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StepA Bedrock Mods</title>
+
+<meta name="theme-color" content="#0f0f0f">
+
+<!-- INLINE MANIFEST -->
+<link rel="manifest" href='data:application/json,{
+  "name":"StepA Bedrock Mods",
+  "short_name":"BedrockMods",
+  "start_url":".",
+  "display":"standalone",
+  "background_color":"#0f0f0f",
+  "theme_color":"#0f0f0f",
+  "icons":[
+    {"src":"icon.png","sizes":"512x512","type":"image/png"}
+  ]
+}'>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: #ffffff;
+}
+header {
+  padding: 20px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+}
+input, select {
+  width: 90%;
+  padding: 10px;
+  margin: 10px auto;
+  display: block;
+  border-radius: 8px;
+  border: none;
+}
+.mod {
+  background: #1c1c1c;
+  margin: 15px;
+  padding: 15px;
+  border-radius: 12px;
+}
+button {
+  padding: 10px 15px;
+  background: #ffffff;
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.counter {
+  font-size: 14px;
+  opacity: 0.8;
+}
+footer {
+  text-align:center;
+  font-size:12px;
+  opacity:.6;
+  margin:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>StepA Bedrock Mods</header>
+
+<input type="text" id="search" placeholder="Поиск модов...">
+<select id="filter">
+  <option value="all">Все категории</option>
+  <option value="weapons">Оружие</option>
+  <option value="mobs">Мобы</option>
+  <option value="tech">Технологии</option>
+</select>
+
+<div id="mods"></div>
+
+<footer>
+© StepA Bedrock Mods<br>
+<a href="#privacy" style="color:white">Privacy Policy</a>
+</footer>
+
+<!-- PRIVACY POLICY (INLINE) -->
+<div id="privacy" style="display:none;padding:20px">
+<h1>Privacy Policy</h1>
+<p>This application does not collect, store, or share personal data.</p>
+<p>No user accounts or registration are required.</p>
+<p>No cookies, analytics, or advertising services are used.</p>
+<p>This app is intended for users aged 13 and older.</p>
+<p>Contact: stepa@stepabedrockmod.com</p>
+</div>
+
+<script>
+const mods = [
+  {name:"Weapons Plus", cat:"weapons", file:"mods/weaponsplus.mcaddon"},
+  {name:"More Mobs", cat:"mobs", file:"mods/moremobs.mcaddon"},
+  {name:"TechCraft", cat:"tech", file:"mods/techcraft.mcaddon"}
+];
+
+function loadMods() {
+  const list = document.getElementById("mods");
+  list.innerHTML = "";
+  const search = document.getElementById("search").value.toLowerCase();
+  const filter = document.getElementById("filter").value;
+
+  mods.forEach((mod,i)=>{
+    if(
+      (filter==="all" || mod.cat===filter) &&
+      mod.name.toLowerCase().includes(search)
+    ){
+      let count = localStorage.getItem(mod.name) || 0;
+      list.innerHTML += `
+        <div class="mod">
+          <h3>${mod.name}</h3>
+          <p class="counter">Скачиваний: ${count}</p>
+          <button onclick="download(${i})">Скачать</button>
+        </div>
+      `;
+    }
+  });
+}
+
+function download(i){
+  let mod = mods[i];
+  let count = localStorage.getItem(mod.name) || 0;
+  localStorage.setItem(mod.name, ++count);
+
+  window.location.href = mod.file;
+
+  setTimeout(()=>{
+    window.location.href = "minecraft://";
+  },500);
+
+  loadMods();
+}
+
+document.getElementById("search").oninput = loadMods;
+document.getElementById("filter").onchange = loadMods;
+loadMods();
+
+/* INLINE SERVICE WORKER */
+if ("serviceWorker" in navigator) {
+  const swCode = `
+    self.addEventListener('install', e => {
+      e.waitUntil(
+        caches.open('stepa-cache').then(c => c.addAll(['./']))
+      );
+    });
+  `;
+  const blob = new Blob([swCode], {type: 'application/javascript'});
+  const swURL = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swURL);
+}
+</script>
+
+</body>
+  </html>index.html   ← этот файл
+icon.png
+mods/
+  weaponsplus.mcaddon
+  moremobs.mcaddon
+  techcraft.mcaddon
